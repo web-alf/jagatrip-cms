@@ -303,7 +303,9 @@ const FONT = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@40
     /* hero: copy di atas navy, form di kartu putih */
     .hero { position: relative; overflow: hidden; background: var(--navy); color: #fff; }
     .hero::before { content: ""; position: absolute; inset: auto -10% -40% auto; width: 60vw; height: 60vw; max-width: 760px; max-height: 760px; border-radius: 50%; background: radial-gradient(circle, rgba(249,115,22,.28), rgba(249,115,22,0) 65%); pointer-events: none; }
-    .hero-in { position: relative; max-width: 1200px; margin: 0 auto; padding: clamp(40px, 6vw, 88px) 20px clamp(56px, 7vw, 96px); display: grid; grid-template-columns: 1fr minmax(0, 560px); gap: clamp(32px, 5vw, 72px); align-items: start; }
+    .hero-in { position: relative; max-width: 1200px; margin: 0 auto; padding: clamp(40px, 6vw, 88px) 20px clamp(56px, 7vw, 96px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: clamp(32px, 5vw, 72px); align-items: start; }
+    /* min-width:0 supaya kolom tidak melebar mengikuti lebar intrinsik <select> (opsi panjang) → form kepotong di HP */
+    .hero-in > *, .wl > *, .wl label, .two > * { min-width: 0; }
     .copy { position: sticky; top: 120px; padding-top: 12px; }
     .eyebrow { color: var(--orange-l); }
     .title { font-size: clamp(32px, 4.2vw, 54px); line-height: 1.08; letter-spacing: -.025em; font-weight: 800; text-wrap: balance; }
@@ -314,7 +316,8 @@ const FONT = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@40
     .panel { background: #fff; color: var(--text); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.25); border-top: 6px solid var(--orange); scroll-margin-top: 88px; }
     .wl { background: none; gap: 20px; }
     .form-title { font-size: 22px; font-weight: 800; color: var(--navy); letter-spacing: -.01em; }
-    .wl input, .wl select { border-radius: 8px; }
+    .wl input:not([type="checkbox"]), .wl select { border-radius: 8px; width: 100%; max-width: 100%; }
+    .wl select { text-overflow: ellipsis; }
     .wl input:focus, .wl select:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249,115,22,.2); }
     .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 
@@ -345,7 +348,7 @@ const FONT = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@40
     .wa { border-radius: 8px; margin-top: 4px; }
 
     @media (max-width: 900px) {
-      .hero-in { grid-template-columns: 1fr; }
+      .hero-in { grid-template-columns: minmax(0, 1fr); }
       .copy { position: static; padding-top: 0; }
     }
     @media (max-width: 520px) {
