@@ -1,0 +1,359 @@
+---
+// LP Waiting List Edutrip — form → Apps Script (scripts/apps-script/waitinglistedutrip.gs).
+// Sengaja tanpa Base layout: header tanpa menu (brief: pengunjung fokus isi form).
+// Token warna/font dari global.css (stack CMS), bukan src/styles/lp/*.
+import "../styles/global.css";
+import Footer from "../components/site/Footer.astro";
+
+const PROGRAMS = [
+  { id: "p-benchmark", value: "Edutrip benchmarking Sekolah dan Universitas di Malaysia-Thailand", kampus: false },
+  { id: "p-kampus", value: "Kunjungan kampus dan sesi penjajakan kerjasama dengan kampus Malaysia", kampus: true },
+  { id: "p-siswa", value: "Edutrip untuk siswa SMP/SMA (kunjungan institusi dan wisata)", kampus: false },
+];
+const PASPORS = ["Ya, masih berlaku", "Ya, sudah mendekati masa berlaku berakhir", "Belum memiliki paspor"];
+// kampus: true = satu-satunya opsi yang boleh saat program "Kunjungan kampus" dipilih.
+const BUDGETS = [
+  { value: "Rp5,5–8 juta", kampus: false },
+  { value: "Rp12,8–14,2 juta", kampus: true },
+  { value: "Fleksibel, menyesuaikan program", kampus: false },
+];
+const FONT = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0B2341" />
+  <title>Waiting List Edutrip | JAGATRIP</title>
+  <meta name="description" content="Jadwal edutrip JAGATRIP berikutnya sedang disiapkan. Isi form waiting list dan jadilah yang pertama dikabari saat pendaftaran resmi dibuka. Gratis, tanpa kewajiban pembayaran." />
+  <link rel="canonical" href="https://jagatrip.com/waitinglistedutrip" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://jagatrip.com/waitinglistedutrip" />
+  <meta property="og:title" content="Jadilah yang Pertama Tahu Saat Edutrip Berikutnya Dibuka" />
+  <meta property="og:description" content="Gabung waiting list Edutrip JAGATRIP. Gratis, tanpa kewajiban pembayaran." />
+  <meta property="og:image" content="https://jagatrip.com/images/og-default.png" />
+  <link rel="icon" type="image/webp" href="/assets/brand/logogram.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href={FONT} />
+</head>
+<body>
+  <a class="skip" href="#form">Langsung ke formulir waiting list</a>
+
+  <header class="top">
+    <div class="top-in">
+      <a href="#atas" class="logo" aria-label="JAGATRIP, kembali ke atas">
+        <img src="/assets/brand/logogram.webp" alt="" width="33" height="36" />
+        <img src="/assets/brand/logotype.webp" alt="JAGATRIP" width="70" height="19" />
+      </a>
+      <a href="#form" class="btn btn-primary top-cta">Gabung Waiting List</a>
+    </div>
+  </header>
+
+  <main id="atas">
+    <section class="hero">
+      <svg class="deco" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M-40 560 C 220 420, 420 640, 640 470 S 1040 260, 1260 340" fill="none" stroke="#FB923C" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 10" />
+      </svg>
+      <div class="hero-in">
+        <div class="copy">
+          <p class="eyebrow">WAITING LIST EDUTRIP JAGATRIP</p>
+          <h1 class="title">Jadilah yang Pertama Tahu Saat Edutrip Berikutnya Dibuka</h1>
+          <p class="sub">Jadwal edutrip berikutnya sedang disiapkan. Isi form singkat ini, dan tim JAGATRIP akan mengabari Anda lebih dulu saat pendaftaran resmi dibuka.</p>
+          <p class="fine">Gratis, tanpa kewajiban pembayaran. Hanya sekitar 3 menit.</p>
+        </div>
+
+        <div class="panel" id="form">
+          <form id="wlForm" class="form wl" novalidate>
+            <h2 class="form-title">Form Waiting List</h2>
+
+            <label for="nama">Nama Lengkap
+              <input id="nama" name="nama" type="text" autocomplete="name" required />
+              <span class="err" id="nama-err" hidden>Nama lengkap wajib diisi.</span>
+            </label>
+
+            <label for="email">Email
+              <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required />
+              <span class="err" id="email-err" hidden>Masukkan alamat email yang valid.</span>
+            </label>
+
+            <label for="institusi">Asal Sekolah / Institusi / Lembaga
+              <input id="institusi" name="institusi" type="text" autocomplete="organization" required />
+              <span class="err" id="institusi-err" hidden>Asal sekolah/institusi wajib diisi.</span>
+            </label>
+
+            <div class="two">
+              <label for="jabatan">Jabatan
+                <input id="jabatan" name="jabatan" type="text" autocomplete="organization-title" required />
+                <span class="err" id="jabatan-err" hidden>Jabatan wajib diisi.</span>
+              </label>
+              <label for="jumlah_peserta">Jumlah peserta (termasuk Anda)
+                <input id="jumlah_peserta" name="jumlah_peserta" type="number" min="1" step="1" inputmode="numeric" required />
+                <span class="err" id="jumlah_peserta-err" hidden>Isi jumlah peserta, minimal 1.</span>
+              </label>
+            </div>
+
+            <label for="paspor">Apakah memiliki paspor yang masih berlaku minimal 6 bulan dari rencana keberangkatan?
+              <select id="paspor" name="paspor" required>
+                <option value="" selected disabled>Pilih salah satu</option>
+                {PASPORS.map((p) => <option value={p}>{p}</option>)}
+              </select>
+              <span class="err" id="paspor-err" hidden>Pilih status paspor.</span>
+            </label>
+
+            <fieldset id="program" aria-describedby="program-hint">
+              <legend>Pilih program yang ingin diikuti</legend>
+              <p class="note" id="program-hint">Program kunjungan kampus tidak bisa digabung dengan program lain.</p>
+              {PROGRAMS.map((p) => (
+                <label class="check" for={p.id}>
+                  <input type="checkbox" id={p.id} name="program" value={p.value} data-kampus={p.kampus ? "1" : undefined} />
+                  <span>{p.value}</span>
+                </label>
+              ))}
+              <span class="err" id="program-err" hidden>Pilih minimal 1 program.</span>
+            </fieldset>
+
+            <label for="budget">Kisaran anggaran per orang
+              <select id="budget" name="budget" required>
+                <option value="" selected disabled>Pilih kisaran anggaran</option>
+                {BUDGETS.map((b) => <option value={b.value} data-kampus={b.kampus ? "1" : undefined}>{b.value}</option>)}
+              </select>
+              <span class="note" id="budget-hint" hidden>Program kunjungan kampus tersedia di kisaran Rp12,8–14,2 juta.</span>
+              <span class="err" id="budget-err" hidden>Pilih kisaran anggaran.</span>
+            </label>
+
+            <div class="consent">
+              <label class="check" for="consent">
+                <input type="checkbox" id="consent" name="consent" required />
+                <span>Saya bersedia dihubungi oleh tim JAGATRIP melalui WhatsApp atau email terkait informasi program, dan memahami bahwa data saya hanya digunakan untuk keperluan program ini.</span>
+              </label>
+              <span class="err" id="consent-err" hidden>Centang persetujuan ini untuk melanjutkan.</span>
+              <p class="note">Mengisi waiting list belum merupakan pendaftaran resmi dan tidak menimbulkan kewajiban pembayaran.</p>
+            </div>
+
+            <button type="submit" class="btn btn-primary submit">Kirim dan Gabung Waiting List</button>
+          </form>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pop-up sukses: tampil setelah submit, lalu otomatis ke WhatsApp admin -->
+  <dialog id="wlDone" class="pop" aria-labelledby="wlDoneTitle" aria-describedby="wlDoneMsg">
+    <span class="done-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" /></svg>
+    </span>
+    <h2 class="form-title" id="wlDoneTitle">Terima kasih,</h2>
+    <p class="muted" id="wlDoneMsg">Data Anda sudah masuk ke waiting list Edutrip JAGATRIP. Tim kami akan mengabari Anda lebih dulu melalui WhatsApp saat pendaftaran resmi dibuka.</p>
+    <a id="waBtn" class="btn btn-primary wa" href="https://wa.me/6281128506576">Konfirmasi Admin via WhatsApp</a>
+    <p class="note" aria-live="polite">Mengarahkan ke WhatsApp Admin JAGATRIP dalam <strong id="waCount">5</strong> detik…</p>
+  </dialog>
+
+  <Footer />
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxnZkLUa4uLgYrDevkJZMw-Wi-JZZFfgqHFTZlq8FEV_Ht-VfuRcQNf6MHIgjOKWLk04g/exec"; // Web App waitinglistedutrip.gs
+    const ADMIN_WA = "6281128506576";
+
+    // UTM + sumber trafik (pola sama dengan batch2.astro)
+    const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"];
+    try {
+      if (!sessionStorage.getItem("jt_utm")) {
+        const p = new URLSearchParams(location.search);
+        const found: Record<string, string> = {};
+        UTM_KEYS.forEach((k) => { const v = p.get(k); if (v) found[k] = v.trim(); });
+        if (Object.keys(found).length) sessionStorage.setItem("jt_utm", JSON.stringify(found));
+      }
+    } catch {}
+    const getUtm = () => {
+      const out: Record<string, string> = Object.fromEntries(UTM_KEYS.map((k) => [k, ""]));
+      try {
+        const s = JSON.parse(sessionStorage.getItem("jt_utm") || "{}");
+        UTM_KEYS.forEach((k) => { if (typeof s[k] === "string") out[k] = s[k]; });
+      } catch {}
+      return out;
+    };
+    const getTrafficSource = () => {
+      const utm = (new URLSearchParams(location.search).get("utm_source") || "").trim().toLowerCase();
+      if (utm) return utm;
+      const ref = (document.referrer || "").toLowerCase();
+      if (/tiktok/.test(ref)) return "tiktok";
+      if (/google|bing|yahoo/.test(ref)) return "google";
+      if (/facebook|meta|instagram/.test(ref)) return "meta";
+      return "direct";
+    };
+
+    // Header: bayangan saat scroll
+    const top = document.querySelector(".top")!;
+    const onScroll = () => top.classList.toggle("scrolled", scrollY > 8);
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const form = document.getElementById("wlForm") as HTMLFormElement;
+    const boxes = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="program"]'));
+    const kampusBox = boxes.find((b) => b.dataset.kampus)!;
+    const budget = form.elements.namedItem("budget") as HTMLSelectElement;
+    const budgetHint = document.getElementById("budget-hint")!;
+
+    // Aturan no. 7 & 8: "Kunjungan kampus" eksklusif dan hanya budget Rp12,8–14,2 juta.
+    const syncRules = () => {
+      const kampus = kampusBox.checked;
+      boxes.forEach((b) => {
+        if (b === kampusBox) return;
+        if (kampus) b.checked = false;
+        b.disabled = kampus;
+        b.closest(".check")!.classList.toggle("off", kampus);
+      });
+      Array.from(budget.options).forEach((o) => {
+        if (!o.value) return;
+        o.disabled = kampus && !o.dataset.kampus;
+      });
+      if (kampus) budget.value = Array.from(budget.options).find((o) => o.dataset.kampus)!.value;
+      budgetHint.hidden = !kampus;
+    };
+    boxes.forEach((b) => b.addEventListener("change", () => { syncRules(); setErr("program", false); }));
+
+    function setErr(id: string, bad: boolean) {
+      const el = document.getElementById(id)!;
+      const msg = document.getElementById(id + "-err")!;
+      msg.hidden = !bad;
+      if (el.tagName !== "FIELDSET") el.setAttribute("aria-invalid", String(bad));
+      if (bad) el.setAttribute("aria-errormessage", id + "-err");
+      else el.removeAttribute("aria-errormessage");
+      return bad;
+    }
+    ["nama", "email", "institusi", "jabatan", "jumlah_peserta", "paspor", "budget", "consent"].forEach((id) => {
+      const el = document.getElementById(id)!;
+      el.addEventListener(el.tagName === "SELECT" || id === "consent" ? "change" : "input", () => setErr(id, false));
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement).value || "").trim();
+      const data = {
+        nama: val("nama"), email: val("email"), institusi: val("institusi"), jabatan: val("jabatan"),
+        jumlah_peserta: Number(val("jumlah_peserta")), paspor: val("paspor"),
+        program: boxes.filter((b) => b.checked).map((b) => b.value), budget: budget.value,
+        consent: (document.getElementById("consent") as HTMLInputElement).checked,
+      };
+      const checks: [string, boolean][] = [
+        ["nama", !data.nama],
+        ["email", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)],
+        ["institusi", !data.institusi],
+        ["jabatan", !data.jabatan],
+        ["jumlah_peserta", !Number.isInteger(data.jumlah_peserta) || data.jumlah_peserta < 1],
+        ["paspor", !data.paspor],
+        ["program", data.program.length === 0],
+        ["budget", !data.budget],
+        ["consent", !data.consent],
+      ];
+      const firstBad = checks.filter(([id, bad]) => setErr(id, bad))[0];
+      if (firstBad) {
+        const el = document.getElementById(firstBad[0])!;
+        (el.tagName === "FIELDSET" ? (el.querySelector("input:not(:disabled)") as HTMLElement) : el).focus();
+        return;
+      }
+
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      btn.disabled = true;
+      btn.textContent = "Mengirim...";
+
+      const payload = { ...data, timestamp: new Date().toISOString(), source: location.href, source_channel: getTrafficSource(), ...getUtm() };
+      if (APPS_SCRIPT_URL) {
+        fetch(APPS_SCRIPT_URL, { method: "POST", mode: "no-cors", keepalive: true, body: JSON.stringify(payload) }).catch(() => {});
+      }
+      const w = window as any;
+      try { w.fbq?.("track", "Lead", { content_name: "Waiting List Edutrip" }); } catch {}
+      try { w.ttq?.track("SubmitForm", { content_name: "Waiting List Edutrip", content_category: "Lead Form", source_channel: payload.source_channel }); } catch {}
+      try { w.dataLayer?.push({ event: "lead_form_submit", form_name: "waitinglistedutrip" }); } catch {}
+
+      const pesan = `Halo Admin JAGATRIP, saya ${data.nama} dari ${data.institusi} sudah mengisi waiting list edutrip. Mohon info selanjutnya, terima kasih.`;
+      const waUrl = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(pesan)}`;
+      (document.getElementById("waBtn") as HTMLAnchorElement).href = waUrl;
+      btn.textContent = "Data terkirim";
+
+      // Pop-up sukses lalu redirect di tab yang sama (window.open via timer sering diblokir di Safari iPhone).
+      const pop = document.getElementById("wlDone") as HTMLDialogElement;
+      const count = document.getElementById("waCount")!;
+      pop.addEventListener("cancel", (ev) => ev.preventDefault()); // Esc tidak menutup; redirect tetap jalan
+      pop.showModal();
+      let left = 5;
+      const tick = setInterval(() => {
+        left -= 1;
+        count.textContent = String(Math.max(left, 0));
+        if (left <= 0) { clearInterval(tick); location.href = waUrl; }
+      }, 1000);
+    });
+  </script>
+
+  <style>
+    .skip { position: absolute; left: -9999px; top: 8px; z-index: 100; background: var(--navy); color: #fff; padding: 12px 18px; font-weight: 700; }
+    .skip:focus { left: 8px; }
+
+    /* header: logo + 1 CTA, tanpa menu */
+    .top { position: sticky; top: 0; z-index: 60; background: rgba(255,255,255,.95); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color .2s, box-shadow .2s; }
+    .top.scrolled { border-color: var(--border); box-shadow: 0 4px 16px rgba(11,35,65,.06); }
+    .top-in { max-width: 1200px; margin: 0 auto; padding: 0 20px; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .logo { display: flex; align-items: center; gap: 10px; flex: none; }
+    .logo img { width: auto; }
+    .top-cta { font-size: 14px; padding: 13px 20px; border-radius: 8px; white-space: nowrap; }
+
+    /* hero: copy di atas navy, form di kartu putih */
+    .hero { position: relative; overflow: hidden; background: var(--navy); color: #fff; }
+    .hero::before { content: ""; position: absolute; inset: auto -10% -40% auto; width: 60vw; height: 60vw; max-width: 760px; max-height: 760px; border-radius: 50%; background: radial-gradient(circle, rgba(249,115,22,.28), rgba(249,115,22,0) 65%); pointer-events: none; }
+    .hero-in { position: relative; max-width: 1200px; margin: 0 auto; padding: clamp(40px, 6vw, 88px) 20px clamp(56px, 7vw, 96px); display: grid; grid-template-columns: 1fr minmax(0, 560px); gap: clamp(32px, 5vw, 72px); align-items: start; }
+    .copy { position: sticky; top: 120px; padding-top: 12px; }
+    .eyebrow { color: var(--orange-l); }
+    .title { font-size: clamp(32px, 4.2vw, 54px); line-height: 1.08; letter-spacing: -.025em; font-weight: 800; text-wrap: balance; }
+    .sub { margin-top: 22px; font-size: clamp(16px, 1.3vw, 18px); line-height: 1.7; color: var(--line); max-width: 520px; }
+    .fine { margin-top: 22px; display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: #fff; padding: 10px 16px; border: 1px solid var(--dborder); border-radius: 999px; background: rgba(255,255,255,.04); }
+    .fine::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); flex: none; }
+
+    .panel { background: #fff; color: var(--text); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.25); border-top: 6px solid var(--orange); scroll-margin-top: 88px; }
+    .wl { background: none; gap: 20px; }
+    .form-title { font-size: 22px; font-weight: 800; color: var(--navy); letter-spacing: -.01em; }
+    .wl input, .wl select { border-radius: 8px; }
+    .wl input:focus, .wl select:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249,115,22,.2); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+    fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+    legend { font-size: 13px; font-weight: 700; color: var(--navy); padding: 0; margin-bottom: 4px; }
+    .wl .check { display: flex; grid-template-columns: none; gap: 12px; align-items: flex-start; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--text); padding: 14px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; transition: border-color .15s, background .15s; }
+    .wl .check input { min-height: 0; width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--orange); padding: 0; }
+    .wl .check:has(input:checked) { border-color: var(--orange); background: var(--cream); }
+    .wl .check.off { opacity: .45; cursor: not-allowed; }
+    .consent { display: grid; gap: 8px; }
+    .consent .check { border: 0; padding: 0; }
+    .consent .check:has(input:checked) { background: none; }
+
+    .submit { width: 100%; border-radius: 8px; padding: 18px 24px; font-size: 16px; }
+    .submit:disabled { opacity: .7; cursor: progress; }
+
+    .pop { width: min(92vw, 460px); border: 0; border-top: 6px solid var(--orange); border-radius: 16px; padding: clamp(28px, 4vw, 40px); color: var(--text); box-shadow: 0 24px 60px rgba(0,0,0,.3); text-align: center; }
+    .pop[open] { display: grid; gap: 16px; justify-items: center; animation: pop-in .25s ease-out; }
+    .pop::backdrop { background: rgba(11,35,65,.65); backdrop-filter: blur(2px); }
+    .pop .muted { font-size: 15px; }
+    .pop .wa { width: 100%; text-align: center; }
+    .pop .note { font-size: 13px; color: var(--muted2); }
+    .pop .note strong { color: var(--orange-d); }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .pop[open] { animation: none; } }
+    .done-ico { width: 52px; height: 52px; border-radius: 50%; background: var(--peach); display: grid; place-items: center; }
+    .done-ico svg { width: 28px; height: 28px; fill: none; stroke: var(--orange-d); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .wa { border-radius: 8px; margin-top: 4px; }
+
+    @media (max-width: 900px) {
+      .hero-in { grid-template-columns: 1fr; }
+      .copy { position: static; padding-top: 0; }
+    }
+    @media (max-width: 520px) {
+      .top-in { height: 64px; }
+      .two { grid-template-columns: 1fr; }
+      .panel { border-radius: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</body>
+</html>

@@ -7,7 +7,7 @@ import { getArticles } from "../lib/repo";
 const STATIC_PATHS = [
   "", "about", "contact", "harga", "program", "promo", "nonformal", "webinar",
   "batch2", "batch3", "batch3myth", "china", "china2", "chinask",
-  "jagatalk", "jagatalk02", "jagatalk8", "news",
+  "jagatalk", "jagatalk02", "jagatalk8", "news", "waitinglistedutrip",
 ];
 
 export const GET: APIRoute = async () => {
