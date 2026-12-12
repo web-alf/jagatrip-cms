@@ -11,7 +11,19 @@ interface Props {
 }
 
 const { jagatalk = false, hideTrips = true } = Astro.props;
-const wa = waLink();
+// Footer /jagatalk: kontak admin JAGATRIP + menu anchor ke section halaman jagatalk.
+// Halaman legacy lain tetap pakai SITE.* dan menu lama (tidak berubah).
+const contact = jagatalk
+  ? { wa: "https://wa.me/6281128506576", waDisplay: "081128506576", email: "official@jagatrip.com" }
+  : { wa: waLink(), waDisplay: SITE.waDisplay, email: SITE.email };
+const menu = [
+  { label: 'Beranda',   href: '/' },
+  { label: 'Tentang',   href: jagatalk ? '#hero' : '/tentang' },
+  { label: 'Itinerary', href: '#itinerary' },
+  { label: 'Harga',     href: jagatalk ? '#included' : '#pricing' },
+  { label: 'FAQ',       href: '#faq' },
+  { label: 'Daftar',    href: jagatalk ? '#final-cta' : '#daftar' },
+];
 // Saat footer jagatalk aktif, brand column lebih tinggi → geser heading kolom lain ke bawah agar sejajar
 const colHeadingClass = jagatalk
   ? 'text-white font-bold text-base mb-5 mt-6 lg:mt-8'
@@ -108,14 +120,7 @@ const trips = (await getCollection('trips'))
       <div>
         <p class={colHeadingClass} role="heading" aria-level="2">Menu</p>
         <ul class="space-y-1">
-          {[
-            { label: 'Beranda',   href: '/' },
-            { label: 'Tentang',   href: '/tentang' },
-            { label: 'Itinerary', href: '#itinerary' },
-            { label: 'Harga',     href: '#pricing' },
-            { label: 'FAQ',       href: '#faq' },
-            { label: 'Daftar',    href: '#daftar' },
-          ].map((item) => (
+          {menu.map((item) => (
             <li>
               <a href={item.href} class="flex items-center gap-2 text-gray-400 hover:text-white transition-colors text-sm py-1.5">
                 <span class="text-jaga-orange text-xs" aria-hidden="true">▪</span>
@@ -131,19 +136,19 @@ const trips = (await getCollection('trips'))
         <p class={colHeadingClass} role="heading" aria-level="2">Info & Kontak</p>
         <ul class="space-y-4">
           <li>
-                <a href={wa} target="_blank" rel="noopener noreferrer" class="flex items-start gap-3 text-gray-400 hover:text-white transition-colors group text-sm py-1.5">
+                <a href={contact.wa} target="_blank" rel="noopener noreferrer" class="flex items-start gap-3 text-gray-400 hover:text-white transition-colors group text-sm py-1.5">
                   <svg class="w-4 h-4 mt-0.5 text-gray-500 group-hover:text-jaga-orange shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
                   </svg>
-                  <span>{SITE.waDisplay}</span>
+                  <span>{contact.waDisplay}</span>
                 </a>
               </li>
               <li>
-                <a href={`mailto:${SITE.email}`} class="flex items-start gap-3 text-gray-400 hover:text-white transition-colors group text-sm py-1.5">
+                <a href={`mailto:${contact.email}`} class="flex items-start gap-3 text-gray-400 hover:text-white transition-colors group text-sm py-1.5">
               <svg class="w-4 h-4 mt-0.5 text-gray-500 group-hover:text-jaga-orange shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
               </svg>
-              <span class="break-all">{SITE.email}</span>
+              <span class="break-all">{contact.email}</span>
             </a>
           </li>
           <li class="flex items-start gap-3 text-gray-500 text-sm">

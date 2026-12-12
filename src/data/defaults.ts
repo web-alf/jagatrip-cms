@@ -31,7 +31,7 @@ export const site: Site = {
   footer: {
     description: "JAGATRIP adalah program Edu-Tourism dan institutional partnership bagi pimpinan sekolah, praktisi pendidikan, pelajar, serta orangtua yang ingin meningkatkan kapabilitas dan memperluas akses global.",
     tagline: "TRAVEL TO LEARN, LEARN TO LEAD.",
-    instagram: "https://instagram.com/jagatrip.id", tiktok: "https://www.tiktok.com/@jagatrip.id",
+    instagram: "https://instagram.com/jagatrip.id", tiktok: "https://www.tiktok.com/@jagatrip?_r=1&_t=ZS-9C7zNSoMlCj",
     email: "official@jagatrip.com", waAdmin: "+62 811-2850-6576", waPartnership: "+62 813-9190-363", address: "Semarang, Indonesia",
   },
 };

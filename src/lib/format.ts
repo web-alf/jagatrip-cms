@@ -3,7 +3,11 @@ const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "
 export const waLink = (n: string, text?: string) =>
   "https://wa.me/" + String(n || "").replace(/\D/g, "").replace(/^0/, "62") + (text ? "?text=" + encodeURIComponent(text) : "");
 
-export const handleOf = (url: string) => String(url || "").match(/([^\/@]+)\/?$/)?.[1] ?? String(url || "");
+// Query/hash dibuang dulu: link share TikTok/IG sering berisi ?_r=1&_t=… → label tetap "jagatrip".
+export const handleOf = (url: string) => {
+  const s = String(url || "").split(/[?#]/)[0];
+  return s.match(/([^\/@]+)\/?$/)?.[1] ?? s;
+};
 
 export function fmtDate(s: string) {
   const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
